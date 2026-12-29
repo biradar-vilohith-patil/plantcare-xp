@@ -1,0 +1,30 @@
+# PlantCare XP — local development with Docker Compose.
+# Supabase stays in the cloud: fill in backend/.env and frontend/.env first
+# (copy the .env.example files next to them).
+
+services:
+  backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      ARTIFACTS_DIR: /artifacts
+      CORS_ORIGINS: http://localhost:5173
+    volumes:
+      - ./ml/artifacts:/artifacts
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    env_file: ./frontend/.env
+    environment:
+      VITE_API_BASE_URL: http://localhost:8000
+    volumes:
+      - ./frontend:/app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
